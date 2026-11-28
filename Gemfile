@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
-# Defaults to puppetcore regardless of PUPPET_FORGE_TOKEN/network state.
+# Defaults to puppetcore when credentials are available, otherwise falls back to the public source.
 # Opt out: bundle config set gemsource.public true
 gemsource_default = ENV['GEM_SOURCE'] || 'https://rubygems.org'
 gemsource_public_opt_out = Bundler.settings['gemsource.public']
-gemsource_puppetcore = if gemsource_public_opt_out
+gemsource_credentials = ENV.fetch('PUPPET_FORGE_TOKEN', nil) || ENV.fetch('BUNDLE_RUBYGEMS___PUPPETCORE__PUPPET__COM', nil)
+gemsource_puppetcore = if gemsource_public_opt_out || !gemsource_credentials
   gemsource_default
 else
   'https://rubygems-puppetcore.puppet.com'
 end
 source gemsource_default
 
-unless ENV['PUPPET_FORGE_TOKEN'] || ENV['BUNDLE_RUBYGEMS___PUPPETCORE__PUPPET__COM'] ||
-       Bundler.settings['gemsource.airgapped'] || gemsource_public_opt_out
+unless gemsource_credentials || Bundler.settings['gemsource.airgapped'] || gemsource_public_opt_out
   Bundler.ui.warn <<~WARNING
-    No puppetcore credentials detected.
+    No puppetcore credentials detected, using #{gemsource_default}.
     On an airgapped install, run `bundle config set gemsource.airgapped true` to suppress this warning.
-    To use public gems instead, run `bundle config set gemsource.public true`.
+    To force public gems in every case, run `bundle config set gemsource.public true`.
   WARNING
 end
 
