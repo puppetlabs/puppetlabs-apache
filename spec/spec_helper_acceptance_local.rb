@@ -151,6 +151,14 @@ def apache_settings_hash
   apache
 end
 
+def access_log_syslog_destination
+  if ['suse', 'sles'].include?(os[:family].downcase) && os[:release].to_i >= 15
+    '|/usr/bin/systemd-cat -t apache_access'
+  else
+    '|/usr/bin/logger -t apache_access -p syslog.info'
+  end
+end
+
 def mod_supported_on_platform?(mod)
   return false if ENV['DISABLE_MOD_TEST_EXCLUSION']
 

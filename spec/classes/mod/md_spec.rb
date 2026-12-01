@@ -233,4 +233,19 @@ describe 'apache::mod::md', type: :class do
       it { is_expected.to contain_file('md.conf') }
     end
   end
+
+  context 'on Ubuntu 26.04' do
+    let :facts do
+      on_supported_os['ubuntu-24.04-x86_64'].merge(
+        os: {
+          'name' => 'Ubuntu',
+          'family' => 'Debian',
+          'release' => { 'major' => '26.04', 'full' => '26.04' },
+          'distro' => { 'id' => 'Ubuntu', 'codename' => 'resolute' },
+        },
+      )
+    end
+
+    it { is_expected.to contain_file('md.conf').with_content(%r{^MDStoreDir "/var/lib/apache2/md"$}) }
+  end
 end
