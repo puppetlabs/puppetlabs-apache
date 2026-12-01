@@ -406,6 +406,7 @@ class apache::params inherits apache::version {
       '20.04' => '7.4', # Ubuntu Foccal Fossal
       '22.04' => '8.1', # Ubuntu Jammy
       '24.04' => '8.3', # Ubuntu Noble
+      '26.04' => '8.5', # Ubuntu Resolute Raccoon
       default => '7.2', # Ubuntu Bionic, Cosmic and Disco
     }
     $_base_mod_packages = {
@@ -824,4 +825,13 @@ class apache::params inherits apache::version {
   $modsec_crs_archive_source        = undef
   $modsec_crs_archive_checksum      = undef
   $modsec_crs_archive_checksum_type = 'sha256'
+
+  # Ubuntu 26.04 ships apache2 2.4.66 with ProtectSystem=full in its systemd
+  # unit, so the service cannot write to /etc/apache2. Move the mod_md store
+  # away from its default /etc/apache2/md.
+  if $facts['os']['name'] == 'Ubuntu' and versioncmp($facts['os']['release']['major'], '26.04') >= 0 {
+    $mod_md_store_dir = '/var/lib/apache2/md'
+  } else {
+    $mod_md_store_dir = undef
+  }
 }

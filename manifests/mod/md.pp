@@ -170,10 +170,10 @@ class apache::mod::md (
   Optional[Apache::OnOff]                                   $md_stapling               = undef,
   Optional[String]                                          $md_stapling_keep_response = undef,
   Optional[String]                                          $md_stapling_renew_window  = undef,
-  Optional[Stdlib::Absolutepath]                            $md_store_dir              = undef,
+  Optional[Stdlib::Absolutepath]                            $md_store_dir              = $apache::params::mod_md_store_dir,
   Optional[String]                                          $md_store_locks            = undef,
   Optional[String]                                          $md_warn_window            = undef,
-) {
+) inherits apache::params {
   include apache
   include apache::mod::watchdog
 
