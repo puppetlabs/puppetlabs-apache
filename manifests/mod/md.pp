@@ -170,7 +170,10 @@ class apache::mod::md (
   Optional[Apache::OnOff]                                   $md_stapling               = undef,
   Optional[String]                                          $md_stapling_keep_response = undef,
   Optional[String]                                          $md_stapling_renew_window  = undef,
-  Optional[Stdlib::Absolutepath]                            $md_store_dir              = undef,
+  Optional[Stdlib::Absolutepath]                            $md_store_dir              = $facts['os']['family'] ? {
+    'Debian' => '/var/lib/apache2/md',
+    default  => undef,
+  },
   Optional[String]                                          $md_store_locks            = undef,
   Optional[String]                                          $md_warn_window            = undef,
 ) {
@@ -178,6 +181,16 @@ class apache::mod::md (
   include apache::mod::watchdog
 
   apache::mod { 'md':
+  }
+
+  if $md_store_dir {
+    file { $md_store_dir:
+      ensure => directory,
+      owner  => $apache::params::user,
+      group  => $apache::params::group,
+      mode   => '0700',
+      before => Class['apache::service'],
+    }
   }
 
   file { 'md.conf':
