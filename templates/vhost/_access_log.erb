@@ -10,7 +10,9 @@
 <%       destination = "#{@logroot}/#{log['file']}" -%>
 <%     end -%>
 <%   elsif log['syslog'] -%>
-<%     destination = log['syslog'] -%>
+<%     facilities = %w[auth authpriv cron daemon ftp kern local0 local1 local2 local3 local4 local5 local6 local7 lpr mail news syslog user uucp] -%>
+<%     facility = facilities.include?(log['syslog']) ? log['syslog'] : 'local1' -%>
+<%     destination = "|/usr/bin/logger -t apache_access -p #{facility}.info" -%>
 <%   elsif log['pipe'] -%>
 <%     destination = log['pipe'] -%>
 <%   else -%>
