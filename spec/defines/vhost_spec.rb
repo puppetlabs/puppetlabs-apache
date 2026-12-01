@@ -1956,7 +1956,22 @@ describe 'apache::vhost', type: :define do
 
             it {
               expect(subject).to contain_concat__fragment('rspec.example.com-access_log').with(
-                content: %r{^\s+CustomLog "syslog" "%h %l"\s*$},
+                content: %r{^\s+CustomLog "\|/usr/bin/logger -t apache_access" "%h %l"\s*$},
+              )
+            }
+          end
+
+          context 'syslog access log' do
+            let(:params) do
+              {
+                'docroot' => '/rspec/docroot',
+                'access_log_syslog' => true,
+              }
+            end
+
+            it {
+              expect(subject).to contain_concat__fragment('rspec.example.com-access_log').with(
+                content: %r{^\s+CustomLog "\|/usr/bin/logger -t apache_access" combined\s*$},
               )
             }
           end
