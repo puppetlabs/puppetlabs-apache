@@ -226,6 +226,11 @@ describe 'apache::mod::md', type: :class do
             end
           end
         end
+
+        describe 'with default md_store_dir' do
+          it { is_expected.to contain_file('md.conf').with_content(%r{^MDStoreDir "/var/lib/apache2/md"$}) }
+          it { is_expected.to contain_file('/var/lib/apache2/md').with(ensure: 'directory', owner: 'www-data', group: 'www-data', mode: '0700') }
+        end
       end
 
       it { is_expected.to contain_class('apache::mod::watchdog') }
