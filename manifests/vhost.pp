@@ -2098,6 +2098,7 @@ define apache::vhost (
   } else {
     $_access_logs = []
   }
+  $_syslog_pipe_command = $apache::params::syslog_pipe_command
 
   if $error_log_file {
     if $error_log_file =~ /^\// {

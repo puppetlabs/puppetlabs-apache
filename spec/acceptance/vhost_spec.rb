@@ -967,17 +967,17 @@ describe 'apache::vhost define' do
       it { is_expected.to contain 'CustomLog "/tmp/log1" combined' }
       it { is_expected.to contain 'CustomLog "/tmp/log2" combined env=admin' }
       it { is_expected.to contain 'CustomLog "/var/tmp/log3" "%h %l"' }
-      it { is_expected.to contain 'CustomLog "syslog" combined' }
+      it { is_expected.to contain "CustomLog \"#{access_log_syslog_destination}\" combined" }
     end
 
     describe file("#{apache_hash['vhost_dir']}/25-test.access_log_env_var.conf") do
       it { is_expected.to be_file }
-      it { is_expected.to contain 'CustomLog "syslog" combined env=admin' }
+      it { is_expected.to contain "CustomLog \"#{access_log_syslog_destination}\" combined env=admin" }
     end
 
     describe file("#{apache_hash['vhost_dir']}/25-test.access_log_format.conf") do
       it { is_expected.to be_file }
-      it { is_expected.to contain 'CustomLog "syslog" "%h %l"' }
+      it { is_expected.to contain "CustomLog \"#{access_log_syslog_destination}\" \"%h %l\"" }
     end
 
     describe file("#{apache_hash['vhost_dir']}/25-test.logroot.conf") do
@@ -1110,7 +1110,12 @@ describe 'apache::vhost define' do
 
       describe file("#{apache_hash['vhost_dir']}/25-test.server.conf") do
         it { is_expected.to be_file }
-        it { is_expected.to contain "  #{logname} \"syslog\"" }
+
+        if logtype == 'access'
+          it { is_expected.to contain "  CustomLog \"#{access_log_syslog_destination}\"" }
+        else
+          it { is_expected.to contain "  #{logname} \"syslog\"" }
+        end
       end
     end
   end

@@ -1931,6 +1931,11 @@ describe 'apache::vhost', type: :define do
           end
 
           context 'multiple log files' do
+            syslog_pipe = if os.start_with?('sles-15')
+                            '/usr/bin/systemd-cat -t apache_access'
+                          else
+                            '/usr/bin/logger -t apache_access -p syslog.info'
+                          end
             let(:params) do
               {
                 'docroot' => '/rspec/docroot',
@@ -1956,7 +1961,27 @@ describe 'apache::vhost', type: :define do
 
             it {
               expect(subject).to contain_concat__fragment('rspec.example.com-access_log').with(
-                content: %r{^\s+CustomLog "syslog" "%h %l"\s*$},
+                content: %r{^\s+CustomLog "\|#{Regexp.escape(syslog_pipe)}" "%h %l"\s*$},
+              )
+            }
+          end
+
+          context 'syslog access log' do
+            syslog_pipe = if os.start_with?('sles-15')
+                            '/usr/bin/systemd-cat -t apache_access'
+                          else
+                            '/usr/bin/logger -t apache_access -p local1.info'
+                          end
+            let(:params) do
+              {
+                'docroot' => '/rspec/docroot',
+                'access_log_syslog' => true,
+              }
+            end
+
+            it {
+              expect(subject).to contain_concat__fragment('rspec.example.com-access_log').with(
+                content: %r{^\s+CustomLog "\|#{Regexp.escape(syslog_pipe)}" combined\s*$},
               )
             }
           end
