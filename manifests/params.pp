@@ -708,10 +708,14 @@ class apache::params inherits apache::version {
       $default_ssl_cert    = '/etc/apache2/ssl.crt/server.crt'
       $default_ssl_key     = '/etc/apache2/ssl.key/server.key'
       $php_version         = '5'
-    } else {
+    } elsif versioncmp($facts['os']['release']['major'], '15') == 0 and versioncmp($facts['os']['release']['minor'], '4') < 0 {
       $default_ssl_cert    = '/etc/apache2/ssl.crt/default-server.crt'
       $default_ssl_key     = '/etc/apache2/ssl.key/default-server.key'
       $php_version         = '7'
+    } else {
+      $default_ssl_cert    = '/etc/apache2/ssl.crt/default-server.crt'
+      $default_ssl_key     = '/etc/apache2/ssl.key/default-server.key'
+      $php_version         = '8'
     }
     $ssl_sessioncache    = '/var/lib/apache2/ssl_scache(512000)'
     if versioncmp($facts['os']['release']['major'], '11') < 0 or versioncmp($facts['os']['release']['major'], '12') >= 0 {
@@ -722,6 +726,7 @@ class apache::params inherits apache::version {
         'perl'        => 'apache2-mod_perl',
         'php5'        => 'apache2-mod_php5',
         'php7'        => 'apache2-mod_php7',
+        'php8'        => 'apache2-mod_php8',
         'python'      => 'apache2-mod_python',
         'security'    => 'apache2-mod_security2',
         'worker'      => 'apache2-worker',
