@@ -256,6 +256,26 @@ describe 'apache::mod::php', type: :class do
             end
             expect(zypper_execs).to be_empty
           end
+
+          if facts[:os]['release']['major'].to_s == '15'
+            context 'on SLES 15 SP3' do
+              let :facts do
+                facts.merge(os: facts[:os].merge(release: facts[:os]['release'].merge(minor: '3')))
+              end
+
+              it { is_expected.to contain_package('apache2-mod_php7') }
+              it { is_expected.to contain_apache__mod('php7') }
+            end
+
+            context 'on SLES 15 SP4' do
+              let :facts do
+                facts.merge(os: facts[:os].merge(release: facts[:os]['release'].merge(minor: '4')))
+              end
+
+              it { is_expected.to contain_package('apache2-mod_php8') }
+              it { is_expected.to contain_apache__mod('php8') }
+            end
+          end
         end
       when 'FreeBSD'
         describe 'on a FreeBSD OS' do
